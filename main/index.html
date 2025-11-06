@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>창의적 블로그 글 생성기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .generator-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group select {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            min-width: 150px;
+        }
+
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .length-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .length-label select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .length-label select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #3c3;
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .history-header h2 {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .history-group {
+            margin-bottom: 40px;
+        }
+
+        .history-date {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .article-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .article-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .article-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .article-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .article-keyword {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .article-content {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .article-content.expanded {
+            max-height: none;
+        }
+
+        .article-content::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, #f9f9f9);
+            pointer-events: none;
+        }
+
+        .article-content.expanded::after {
+            display: none;
+        }
+
+        /* 마크다운 HTML 스타일 */
+        .article-content h1,
+        .article-content h2,
+        .article-content h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .article-content h1 {
+            font-size: 1.8rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .article-content h2 {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .article-content h3 {
+            font-size: 1.2rem;
+        }
+
+        .article-content p {
+            margin-bottom: 12px;
+        }
+
+        .article-content ul,
+        .article-content ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .article-content li {
+            margin-bottom: 6px;
+        }
+
+        .article-content strong {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .article-content em {
+            font-style: italic;
+        }
+
+        .article-content code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .article-content pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        .article-content blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin-left: 0;
+            color: #666;
+            font-style: italic;
+        }
+
+        .article-content hr {
+            border: none;
+            border-top: 1px solid #e0e0e0;
+            margin: 20px 0;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .history-list-item {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .history-list-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #5568d3;
+        }
+
+        .btn-copy.copied {
+            background: #3c3;
+        }
+
+        .btn-expand {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-expand:hover {
+            background: #e0e0e0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .history-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ 창의적 블로그 글 생성기</h1>
+            <p>키워드 하나로 전문적인 블로그 글을 자동으로 생성하세요</p>
+        </div>
+
+        <div class="generator-section">
+            <div class="length-label">
+                <label for="lengthSelect">📏 글 길이:</label>
+                <select id="lengthSelect">
+                    <option value="short">짧게 (400~600자)</option>
+                    <option value="medium" selected>보통 (900~1,400자)</option>
+                    <option value="long">길게 (1,800~2,500자)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="keywordInput" 
+                    placeholder="블로그 글의 키워드를 입력하세요 (예: 인공지능, 여행, 건강 등)"
+                    autocomplete="off"
+                >
+                <button class="btn btn-primary" id="generateBtn">생성하기</button>
+            </div>
+            <div id="message"></div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-header">
+                <h2>📚 생성 히스토리</h2>
+                <button class="btn btn-secondary" id="refreshBtn">🔄 갱신</button>
+            </div>
+            <div id="historyContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const keywordInput = document.getElementById('keywordInput');
+        const lengthSelect = document.getElementById('lengthSelect');
+        const generateBtn = document.getElementById('generateBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const messageDiv = document.getElementById('message');
+        const historyContainer = document.getElementById('historyContainer');
+
+        // Enter 키로 생성
+        keywordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateBlog();
+            }
+        });
+
+        generateBtn.addEventListener('click', generateBlog);
+        refreshBtn.addEventListener('click', loadHistory);
+
+        async function generateBlog() {
+            const keyword = keywordInput.value.trim();
+            const length = lengthSelect.value;
+            
+            if (!keyword) {
+                showMessage('키워드를 입력해주세요.', 'error');
+                return;
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.textContent = '생성 중...';
+            const lengthNames = { short: '짧은', medium: '보통', long: '긴' };
+            messageDiv.innerHTML = `<div class="loading">${lengthNames[length]} 길이의 블로그 글을 생성하고 있습니다. 잠시만 기다려주세요... ⏳</div>`;
+
+            try {
+                // 타임아웃 설정 (2분)
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 120000);
+                
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ keyword, length }),
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+
+                // 네트워크 에러 확인
+                if (!response) {
+                    throw new Error('서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해주세요.');
+                }
+
+                // 응답 본문 확인
+                let data;
+                const contentType = response.headers.get('content-type');
+                
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    if (text) {
+                        throw new Error(`서버 오류: ${text}`);
+                    } else {
+                        throw new Error('서버가 응답을 반환하지 않았습니다. 서버 로그를 확인해주세요.');
+                    }
+                }
+
+                try {
+                    data = await response.json();
+                } catch (jsonError) {
+                    const text = await response.text().catch(() => '응답을 파싱할 수 없습니다.');
+                    throw new Error(`서버 응답 오류: ${text || 'JSON 파싱 실패'}`);
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.message || '생성에 실패했습니다.');
+                }
+
+                showMessage('블로그 글이 성공적으로 생성되었습니다! 🎉', 'success');
+                keywordInput.value = '';
+                await loadHistory();
+            } catch (error) {
+                let errorMsg = error.message;
+                
+                // 네트워크 에러 처리
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMsg = '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해주세요. (npm run server)';
+                } else if (error.name === 'AbortError') {
+                    errorMsg = '요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
+                } else if (error instanceof TypeError && error.message.includes('JSON')) {
+                    errorMsg = '서버 응답을 처리할 수 없습니다. 서버가 실행 중인지 확인해주세요.';
+                } else if (!errorMsg || errorMsg === 'Failed to fetch') {
+                    errorMsg = '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해주세요.';
+                }
+                
+                showMessage(`오류: ${errorMsg}`, 'error');
+                console.error('상세 오류:', error);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = '생성하기';
+            }
+        }
+
+        async function loadHistory() {
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '갱신 중...';
+
+            try {
+                const response = await fetch('/api/history');
+                
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    throw new Error(`서버 오류: ${text || '응답을 받을 수 없습니다.'}`);
+                }
+                
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.message || '히스토리를 불러올 수 없습니다.');
+                }
+
+                console.log('히스토리 응답 데이터:', data);
+                if (data.groupedByDate) {
+                    displayHistory(data.groupedByDate);
+                } else if (data.history && Array.isArray(data.history)) {
+                    // groupedByDate가 없으면 history 배열을 그룹화
+                    const grouped = {};
+                    data.history.forEach(article => {
+                        const date = article.date || 'unknown';
+                        if (!grouped[date]) {
+                            grouped[date] = [];
+                        }
+                        grouped[date].push(article);
+                    });
+                    displayHistory(grouped);
+                } else {
+                    displayHistory({});
+                }
+            } catch (error) {
+                let errorMsg = error.message;
+                if (error instanceof TypeError && error.message.includes('JSON')) {
+                    errorMsg = '서버 응답을 처리할 수 없습니다. 서버가 실행 중인지 확인해주세요.';
+                }
+                historyContainer.innerHTML = `<div class="error">히스토리를 불러오는 중 오류가 발생했습니다: ${errorMsg}</div>`;
+            } finally {
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = '🔄 갱신';
+            }
+        }
+
+        function markdownToHtml(markdown) {
+            if (!markdown) return '';
+            
+            let html = markdown;
+            
+            // 코드 블록 먼저 처리 (다른 변환에 영향받지 않도록)
+            const codeBlocks = [];
+            html = html.replace(/```([\s\S]*?)```/g, (match, code) => {
+                const id = `CODEBLOCK_${codeBlocks.length}`;
+                codeBlocks.push(`<pre><code>${escapeHtml(code.trim())}</code></pre>`);
+                return id;
+            });
+            
+            // 인라인 코드
+            html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+            
+            // 제목 변환 (줄 시작에서만)
+            html = html.replace(/^### (.*)$/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*)$/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*)$/gim, '<h1>$1</h1>');
+            
+            // 강조 (순서 중요: ** 먼저, 그 다음 *)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+            
+            // 링크
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+            
+            // 리스트 처리 (줄 단위로)
+            const lines = html.split('\n');
+            let inList = false;
+            let result = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const listMatch = line.match(/^[\*\-\+]\s+(.+)$/) || line.match(/^\d+\.\s+(.+)$/);
+                
+                if (listMatch) {
+                    if (!inList) {
+                        result.push('<ul>');
+                        inList = true;
+                    }
+                    result.push(`<li>${listMatch[1]}</li>`);
+                } else {
+                    if (inList) {
+                        result.push('</ul>');
+                        inList = false;
+                    }
+                    if (line.trim()) {
+                        result.push(line);
+                    }
+                }
+            }
+            
+            if (inList) {
+                result.push('</ul>');
+            }
+            
+            html = result.join('\n');
+            
+            // 인용구
+            html = html.replace(/^>\s+(.*)$/gim, '<blockquote>$1</blockquote>');
+            
+            // 구분선
+            html = html.replace(/^---$/gim, '<hr>');
+            html = html.replace(/^\*\*\*$/gim, '<hr>');
+            
+            // 코드 블록 복원
+            codeBlocks.forEach((block, index) => {
+                html = html.replace(`CODEBLOCK_${index}`, block);
+            });
+            
+            // 단락 처리
+            const paragraphs = html.split(/\n\n+/);
+            html = paragraphs.map(p => {
+                p = p.trim();
+                if (!p) return '';
+                // 이미 HTML 태그가 있으면 그대로
+                if (p.match(/^<[h|u|o|b|p|d]/)) {
+                    return p;
+                }
+                // 줄바꿈을 <br>로 변환
+                p = p.replace(/\n/g, '<br>');
+                return `<p>${p}</p>`;
+            }).filter(p => p).join('\n');
+            
+            return html;
+        }
+
+        function displayHistory(groupedByDate) {
+            console.log('히스토리 데이터:', groupedByDate);
+            
+            if (!groupedByDate || Object.keys(groupedByDate).length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <p>아직 생성된 블로그 글이 없습니다.<br>위에서 키워드를 입력하여 첫 글을 생성해보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<ul class="history-list">';
+            const dates = Object.keys(groupedByDate).sort((a, b) => b.localeCompare(a));
+
+            dates.forEach(date => {
+                groupedByDate[date].forEach(article => {
+                    const title = extractTitle(article.content);
+                    const keyword = extractKeyword(article.filename);
+                    const preview = markdownToHtml(article.content.substring(0, 500));
+                    
+                    html += `
+                        <li class="history-list-item">
+                            <div class="article-header">
+                                <div>
+                                    <div class="article-title">${escapeHtml(title)}</div>
+                                    <div class="article-keyword">키워드: ${escapeHtml(keyword)} | 날짜: ${formatDate(date)}</div>
+                                </div>
+                            </div>
+                            <div class="article-content" id="content-${article.filename}">
+                                ${preview}
+                            </div>
+                            <div class="article-actions">
+                                <button class="btn btn-small btn-copy" onclick="copyArticle('${article.filename}', this)">
+                                    📋 복사
+                                </button>
+                                <button class="btn btn-small btn-expand" onclick="toggleExpand('${article.filename}')">
+                                    🔽 전체보기
+                                </button>
+                            </div>
+                        </li>
+                    `;
+                });
+            });
+
+            html += '</ul>';
+            historyContainer.innerHTML = html;
+        }
+
+        async function copyArticle(filename, button) {
+            try {
+                const response = await fetch(`/api/article/${filename}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '글을 불러올 수 없습니다.');
+                }
+
+                await navigator.clipboard.writeText(data.content);
+                
+                const originalText = button.textContent;
+                button.textContent = '✓ 복사됨!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            } catch (error) {
+                alert(`복사 실패: ${error.message}`);
+            }
+        }
+
+        const expandedArticles = new Set();
+
+        function toggleExpand(filename) {
+            const contentDiv = document.getElementById(`content-${filename}`);
+            if (!contentDiv) return;
+
+            const isExpanded = expandedArticles.has(filename);
+            
+            if (isExpanded) {
+                contentDiv.classList.remove('expanded');
+                expandedArticles.delete(filename);
+                event.target.textContent = '🔽 전체보기';
+            } else {
+                // 전체 내용 로드
+                fetch(`/api/article/${filename}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        contentDiv.innerHTML = markdownToHtml(data.content);
+                        contentDiv.classList.add('expanded');
+                        expandedArticles.add(filename);
+                        event.target.textContent = '🔼 접기';
+                    })
+                    .catch(err => {
+                        alert(`글을 불러올 수 없습니다: ${err.message}`);
+                    });
+            }
+        }
+
+        function extractTitle(content) {
+            const lines = content.split('\n');
+            for (let line of lines) {
+                line = line.trim();
+                if (line.startsWith('# ')) {
+                    return line.substring(2).trim();
+                }
+                if (line.startsWith('## ')) {
+                    return line.substring(3).trim();
+                }
+            }
+            return content.substring(0, 50) + (content.length > 50 ? '...' : '');
+        }
+
+        function extractKeyword(filename) {
+            const match = filename.match(/^\d{4}-\d{2}-\d{2}-(.+)\.md$/);
+            if (match) {
+                return match[1].replace(/-/g, ' ');
+            }
+            return filename.replace('.md', '');
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (dateStr === today.toISOString().slice(0, 10)) {
+                return '오늘';
+            } else if (dateStr === yesterday.toISOString().slice(0, 10)) {
+                return '어제';
+            } else {
+                return date.toLocaleDateString('ko-KR', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    weekday: 'short'
+                });
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showMessage(message, type) {
+            messageDiv.innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // 페이지 로드 시 히스토리 자동 로드
+        loadHistory();
+    </script>
+</body>
+</html>
+
