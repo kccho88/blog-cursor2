@@ -495,7 +495,17 @@
             messageDiv.innerHTML = `<div class="loading">${lengthNames[length]} 길이의 블로그 글을 생성하고 있습니다. 잠시만 기다려주세요... ⏳</div>`;
 
             try {
-                // 타임아웃 설정 (2분)
+                // GitHub Pages에서는 서버가 없으므로 데모 응답을 생성
+                if (window.location.hostname === 'kccho88.github.io' || 
+                    window.location.hostname.includes('github.io') ||
+                    !window.location.hostname.includes('localhost')) {
+                    
+                    // 데모 모드: 로컬 저장소를 사용한 시뮬레이션
+                    await simulateGeneration(keyword, length);
+                    return;
+                }
+                
+                // 로컬 서버가 있는 경우 실제 API 호출
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 120000);
                 
@@ -510,12 +520,10 @@
                 
                 clearTimeout(timeoutId);
 
-                // 네트워크 에러 확인
                 if (!response) {
                     throw new Error('서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해주세요.');
                 }
 
-                // 응답 본문 확인
                 let data;
                 const contentType = response.headers.get('content-type');
                 
@@ -545,9 +553,11 @@
             } catch (error) {
                 let errorMsg = error.message;
                 
-                // 네트워크 에러 처리
                 if (error.name === 'TypeError' && error.message.includes('fetch')) {
-                    errorMsg = '서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해주세요. (npm run server)';
+                    errorMsg = '서버에 연결할 수 없습니다. GitHub Pages에서는 데모 모드로 실행됩니다.';
+                    // 데모 모드로 전환
+                    await simulateGeneration(keyword, length);
+                    return;
                 } else if (error.name === 'AbortError') {
                     errorMsg = '요청 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
                 } else if (error instanceof TypeError && error.message.includes('JSON')) {
@@ -564,11 +574,138 @@
             }
         }
 
+        async function simulateGeneration(keyword, length) {
+            // 시뮬레이션 지연 시간
+            await new Promise(resolve => setTimeout(resolve, 2000 + Math.random() * 3000));
+            
+            const lengthMap = {
+                short: { min: 400, max: 600 },
+                medium: { min: 900, max: 1400 },
+                long: { min: 1800, max: 2500 }
+            };
+            
+            const targetLength = lengthMap[length];
+            const demoContent = generateDemoContent(keyword, targetLength);
+            
+            // 로컬 스토리지에 저장
+            const article = {
+                filename: `${new Date().toISOString().slice(0, 10)}-${keyword.replace(/\s+/g, '-')}-${Date.now()}.md`,
+                content: demoContent,
+                date: new Date().toISOString().slice(0, 10),
+                keyword: keyword,
+                length: length
+            };
+            
+            saveToLocalStorage(article);
+            
+            showMessage('데모 블로그 글이 생성되었습니다! 🎉 (실제 AI 생성을 위해서는 로컬 서버를 실행하세요)', 'success');
+            keywordInput.value = '';
+            await loadHistory();
+        }
+
+        function generateDemoContent(keyword, targetLength) {
+            const templates = [
+                {
+                    title: `${keyword}에 대한 완벽한 가이드`,
+                    intro: `${keyword}는 현대 사회에서 매우 중요한 주제 중 하나입니다. 이 글에서는 ${keyword}에 대해 자세히 알아보고, 실용적인 정보를 제공하겠습니다.`,
+                    sections: [
+                        {
+                            title: `${keyword}란 무엇인가?`,
+                            content: `${keyword}는 다양한 측면에서 우리의 삶에 영향을 미치는 중요한 요소입니다. 기본적인 개념부터 시작해서 실제 적용 방법까지 살펴보겠습니다.`
+                        },
+                        {
+                            title: `${keyword}의 주요 특징`,
+                            content: `${keyword}가 가지고 있는 독특한 특징들을 살펴보면, 여러 가지 흥미로운 점들을 발견할 수 있습니다. 이러한 특징들이 어떻게 우리에게 도움이 되는지 알아보겠습니다.`
+                        },
+                        {
+                            title: `${keyword} 활용 방법`,
+                            content: `실제로 ${keyword}를 활용하는 다양한 방법들이 있습니다. 초보자부터 전문가까지 모두가 적용할 수 있는 실용적인 팁들을 제공합니다.`
+                        }
+                    ],
+                    conclusion: `${keyword}에 대해 살펴본 내용을 정리하면, 이는 우리의 일상생활과 밀접한 관련이 있는 중요한 주제입니다. 앞으로도 ${keyword}에 대한 지속적인 관심과 학습이 필요합니다.`
+                },
+                {
+                    title: `${keyword}: 알아야 할 모든 것`,
+                    intro: `오늘은 ${keyword}에 대해 깊이 있게 탐구해보겠습니다. 기초부터 고급 내용까지 포괄적으로 다룰 예정입니다.`,
+                    sections: [
+                        {
+                            title: `${keyword}의 역사와 발전`,
+                            content: `${keyword}가 어떻게 시작되어 현재까지 발전해왔는지 살펴보겠습니다. 과거부터 현재까지의 변화 과정을 통해 미래를 예측해볼 수 있습니다.`
+                        },
+                        {
+                            title: `${keyword}의 장점과 단점`,
+                            content: `모든 것에는 양면성이 있듯이, ${keyword}도 마찬가지입니다. 장점과 단점을 객관적으로 분석해보겠습니다.`
+                        },
+                        {
+                            title: `${keyword} 트렌드와 전망`,
+                            content: `최근 ${keyword} 분야의 트렌드와 향후 전망에 대해 알아보겠습니다. 업계 전문가들의 의견도 함께 살펴보겠습니다.`
+                        }
+                    ],
+                    conclusion: `${keyword}는 계속해서 진화하고 있는 분야입니다. 변화하는 트렌드에 맞춰 꾸준한 학습과 적응이 필요합니다.`
+                }
+            ];
+            
+            const template = templates[Math.floor(Math.random() * templates.length)];
+            let content = `# ${template.title}\n\n${template.intro}\n\n`;
+            
+            template.sections.forEach(section => {
+                content += `## ${section.title}\n\n${section.content}\n\n`;
+                
+                // 길이에 따라 추가 내용 생성
+                if (targetLength.min > 800) {
+                    content += `${keyword}와 관련된 추가적인 정보를 살펴보면, 다양한 관점에서 접근할 수 있습니다. 실제 사례를 통해 더 구체적으로 이해해보겠습니다.\n\n`;
+                    content += `- ${keyword}의 첫 번째 특징\n`;
+                    content += `- ${keyword}의 두 번째 특징\n`;
+                    content += `- ${keyword}의 세 번째 특징\n\n`;
+                }
+                
+                if (targetLength.min > 1500) {
+                    content += `### ${section.title}의 세부 사항\n\n`;
+                    content += `더 자세히 살펴보면, ${keyword}는 여러 가지 복합적인 요소들로 구성되어 있습니다. 각각의 요소들이 어떻게 상호작용하는지 분석해보겠습니다.\n\n`;
+                    content += `**중요한 포인트:**\n`;
+                    content += `1. 기본 원리의 이해\n`;
+                    content += `2. 실제 적용 방법\n`;
+                    content += `3. 주의사항 및 한계점\n\n`;
+                }
+            });
+            
+            content += `## 결론\n\n${template.conclusion}\n\n`;
+            content += `---\n*이 글은 데모용으로 자동 생성된 내용입니다. 실제 AI 생성 기능을 사용하려면 로컬 환경에서 서버를 실행해주세요.*`;
+            
+            return content;
+        }
+
+        function saveToLocalStorage(article) {
+            let history = JSON.parse(localStorage.getItem('blogHistory') || '[]');
+            history.unshift(article);
+            // 최대 50개까지만 저장
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+            localStorage.setItem('blogHistory', JSON.stringify(history));
+        }
+
+        function getFromLocalStorage() {
+            return JSON.parse(localStorage.getItem('blogHistory') || '[]');
+        }
+
         async function loadHistory() {
             refreshBtn.disabled = true;
             refreshBtn.textContent = '갱신 중...';
 
             try {
+                // GitHub Pages에서는 로컬 스토리지 사용
+                if (window.location.hostname === 'kccho88.github.io' || 
+                    window.location.hostname.includes('github.io') ||
+                    !window.location.hostname.includes('localhost')) {
+                    
+                    const history = getFromLocalStorage();
+                    const grouped = groupByDate(history);
+                    displayHistory(grouped);
+                    return;
+                }
+
+                // 로컬 서버가 있는 경우 실제 API 호출
                 const response = await fetch('/api/history');
                 
                 const contentType = response.headers.get('content-type');
@@ -587,15 +724,7 @@
                 if (data.groupedByDate) {
                     displayHistory(data.groupedByDate);
                 } else if (data.history && Array.isArray(data.history)) {
-                    // groupedByDate가 없으면 history 배열을 그룹화
-                    const grouped = {};
-                    data.history.forEach(article => {
-                        const date = article.date || 'unknown';
-                        if (!grouped[date]) {
-                            grouped[date] = [];
-                        }
-                        grouped[date].push(article);
-                    });
+                    const grouped = groupByDate(data.history);
                     displayHistory(grouped);
                 } else {
                     displayHistory({});
@@ -603,13 +732,36 @@
             } catch (error) {
                 let errorMsg = error.message;
                 if (error instanceof TypeError && error.message.includes('JSON')) {
-                    errorMsg = '서버 응답을 처리할 수 없습니다. 서버가 실행 중인지 확인해주세요.';
+                    errorMsg = '서버 응답을 처리할 수 없습니다. 로컬 스토리지를 사용합니다.';
+                    // 로컬 스토리지로 대체
+                    const history = getFromLocalStorage();
+                    const grouped = groupByDate(history);
+                    displayHistory(grouped);
+                    return;
+                } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    // 로컬 스토리지로 대체
+                    const history = getFromLocalStorage();
+                    const grouped = groupByDate(history);
+                    displayHistory(grouped);
+                    return;
                 }
                 historyContainer.innerHTML = `<div class="error">히스토리를 불러오는 중 오류가 발생했습니다: ${errorMsg}</div>`;
             } finally {
                 refreshBtn.disabled = false;
                 refreshBtn.textContent = '🔄 갱신';
             }
+        }
+
+        function groupByDate(articles) {
+            const grouped = {};
+            articles.forEach(article => {
+                const date = article.date || new Date().toISOString().slice(0, 10);
+                if (!grouped[date]) {
+                    grouped[date] = [];
+                }
+                grouped[date].push(article);
+            });
+            return grouped;
         }
 
         function markdownToHtml(markdown) {
@@ -759,14 +911,31 @@
 
         async function copyArticle(filename, button) {
             try {
-                const response = await fetch(`/api/article/${filename}`);
-                const data = await response.json();
+                let content;
+                
+                // GitHub Pages에서는 로컬 스토리지에서 가져오기
+                if (window.location.hostname === 'kccho88.github.io' || 
+                    window.location.hostname.includes('github.io') ||
+                    !window.location.hostname.includes('localhost')) {
+                    
+                    const history = getFromLocalStorage();
+                    const article = history.find(item => item.filename === filename);
+                    if (!article) {
+                        throw new Error('글을 찾을 수 없습니다.');
+                    }
+                    content = article.content;
+                } else {
+                    // 로컬 서버에서 가져오기
+                    const response = await fetch(`/api/article/${filename}`);
+                    const data = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(data.error || '글을 불러올 수 없습니다.');
+                    if (!response.ok) {
+                        throw new Error(data.error || '글을 불러올 수 없습니다.');
+                    }
+                    content = data.content;
                 }
 
-                await navigator.clipboard.writeText(data.content);
+                await navigator.clipboard.writeText(content);
                 
                 const originalText = button.textContent;
                 button.textContent = '✓ 복사됨!';
@@ -794,18 +963,35 @@
                 expandedArticles.delete(filename);
                 event.target.textContent = '🔽 전체보기';
             } else {
-                // 전체 내용 로드
-                fetch(`/api/article/${filename}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        contentDiv.innerHTML = markdownToHtml(data.content);
+                // GitHub Pages에서는 로컬 스토리지에서 가져오기
+                if (window.location.hostname === 'kccho88.github.io' || 
+                    window.location.hostname.includes('github.io') ||
+                    !window.location.hostname.includes('localhost')) {
+                    
+                    const history = getFromLocalStorage();
+                    const article = history.find(item => item.filename === filename);
+                    if (article) {
+                        contentDiv.innerHTML = markdownToHtml(article.content);
                         contentDiv.classList.add('expanded');
                         expandedArticles.add(filename);
                         event.target.textContent = '🔼 접기';
-                    })
-                    .catch(err => {
-                        alert(`글을 불러올 수 없습니다: ${err.message}`);
-                    });
+                    } else {
+                        alert('글을 찾을 수 없습니다.');
+                    }
+                } else {
+                    // 로컬 서버에서 가져오기
+                    fetch(`/api/article/${filename}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            contentDiv.innerHTML = markdownToHtml(data.content);
+                            contentDiv.classList.add('expanded');
+                            expandedArticles.add(filename);
+                            event.target.textContent = '🔼 접기';
+                        })
+                        .catch(err => {
+                            alert(`글을 불러올 수 없습니다: ${err.message}`);
+                        });
+                }
             }
         }
 
